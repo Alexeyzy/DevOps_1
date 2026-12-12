@@ -1,0 +1,6 @@
+# Replace these values if the GoIT account requires different ones.
+aws_region         = "us-east-1"
+resource_prefix    = "alexeyzy-lesson-5"
+availability_zones = ["us-east-1a", "us-east-1b", "us-east-1c"]
+extra_tags         = {}
+ecr_pull_principal = ""
