@@ -1,0 +1,20 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+backend.hcl
+backend.tf.disabled
+crash.log
+crash.*.log
+.aws/
+.env
+# Keep .terraform.lock.hcl and *.example files in Git.
+
+*.backup
+*.local.json
+*.local.yaml
+*.local.env
+__pycache__/
+*.pyc

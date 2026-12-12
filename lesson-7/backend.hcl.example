@@ -1,0 +1,4 @@
+# Example only. Generate backend.hcl using the actual bootstrap outputs.
+bucket         = "your-prefix-tfstate-123456789012"
+region         = "us-east-1"
+dynamodb_table = "your-prefix-terraform-locks"
