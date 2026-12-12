@@ -1,0 +1,4 @@
+repository: https://github.com/Alexeyzy/DevOps_1_gitops.git
+revision: main
+path: charts/django-app
+namespace: lesson-8-9

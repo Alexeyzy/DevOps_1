@@ -1,0 +1,44 @@
+controller:
+  serviceType: ClusterIP
+  numExecutors: 0
+
+  admin:
+    username: admin
+
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "1Gi"
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+
+  JCasC:
+    defaultConfig: true
+
+agent:
+  enabled: true
+  websocket: true
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+serviceAccount:
+  create: true
+  name: jenkins
+
+serviceAccountAgent:
+  create: true
+  name: jenkins-agent
+
+persistence:
+  enabled: true
+  storageClass: jenkins-gp3
+  size: 8Gi
+
+rbac:
+  create: true

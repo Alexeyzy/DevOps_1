@@ -1,0 +1,18 @@
+# Replace these values if the GoIT account requires different ones.
+aws_region         = "us-east-1"
+resource_prefix    = "alexeyzy-lesson-8-9"
+availability_zones = ["us-east-1a", "us-east-1b", "us-east-1c"]
+extra_tags         = {}
+ecr_pull_principal = ""
+
+cluster_version     = "1.35"
+instance_type       = "t3.medium"
+cluster_role_arn    = ""
+node_role_arn       = ""
+public_access_cidrs = ["0.0.0.0/0"]
+permissions_boundary_arn = ""
+
+enable_platform    = false
+enable_application = false
+kubeconfig_path    = "~/.kube/lesson-8-9"
+gitops_repo_url    = "https://github.com/Alexeyzy/DevOps_1_gitops.git"

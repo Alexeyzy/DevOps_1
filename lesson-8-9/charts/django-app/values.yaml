@@ -1,0 +1,32 @@
+replicaCount: 2
+image:
+  repository: ""
+  tag: "v1"
+  pullPolicy: IfNotPresent
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 8000
+  # Optional public client CIDR restrictions, e.g. ["203.0.113.4/32"].
+  loadBalancerSourceRanges: []
+config:
+  POSTGRES_DB: devops_db
+  POSTGRES_USER: devops_user
+  POSTGRES_PORT: "5432"
+  # Training-only public endpoint; set the actual LB hostname after provisioning.
+  DJANGO_ALLOWED_HOSTS: "*"
+secrets:
+  existingSecret: django-app-secrets
+postgres:
+  image: postgres:16-alpine
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 384Mi}
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
