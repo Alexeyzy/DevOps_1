@@ -13,3 +13,5 @@ COPY . .
 EXPOSE 8000
 
 CMD ["sh", "-c", "python migrate_locked.py && python manage.py runserver 0.0.0.0:8000 --noreload"]
+
+LABEL version="2.0"
