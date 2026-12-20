@@ -1,0 +1,19 @@
+aws_region         = "us-east-1"
+resource_prefix    = "alexeyzy-lesson-db-module"
+availability_zones = ["us-east-1a", "us-east-1b", "us-east-1c"]
+
+use_aurora     = false
+engine         = "postgres"
+engine_version = null
+instance_class = null
+multi_az       = false
+
+# Training only: allow deliberate cleanup without retaining billable snapshots.
+backup_retention_period = 1
+deletion_protection     = false
+skip_final_snapshot     = true
+
+# Database is private; optionally specify a trusted app security group or CIDR.
+allowed_cidrs              = []
+allowed_security_group_ids = []
+# Password is managed by AWS Secrets Manager by default. Never commit a password.

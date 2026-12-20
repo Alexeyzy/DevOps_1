@@ -1,0 +1,14 @@
+output "vpc_id" { value = module.vpc.vpc_id }
+output "private_subnet_ids" { value = module.vpc.private_subnet_ids }
+output "database_type" { value = module.rds.database_type }
+output "database_identifier" { value = module.rds.identifier }
+output "engine" { value = module.rds.engine }
+output "engine_version" { value = module.rds.engine_version }
+output "endpoint" { value = module.rds.endpoint }
+output "reader_endpoint" { value = module.rds.reader_endpoint }
+output "port" { value = module.rds.port }
+output "security_group_id" { value = module.rds.security_group_id }
+output "subnet_group_name" { value = module.rds.subnet_group_name }
+output "parameter_group_name" { value = module.rds.parameter_group_name }
+output "cluster_parameter_group_name" { value = module.rds.cluster_parameter_group_name }
+output "master_secret_arn" { value = module.rds.master_secret_arn }
