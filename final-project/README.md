@@ -134,3 +134,17 @@ Grafana: `http://localhost:3000`, admin, пароль з `kubectl -n monitoring 
 5. `terraform -chdir=bootstrap plan -destroy -out=backend-cleanup.tfplan`, перевірити 5 destroy, `terraform -chdir=bootstrap apply backend-cleanup.tfplan`. Backend видаляємо останнім.
 
 Зберегти скриншоти результатів. Не комітити `*.tfvars`, backend config, state, плани або секрети.
+
+## Результати тестування
+
+- EKS: 2 робочі ноди.
+- RDS PostgreSQL: приватна база даних.
+- Jenkins та Argo CD: автоматичний CI/CD перевірено.
+- Grafana: 24 dashboards.
+- Prometheus: 19 активних targets.
+- HPA: масштабування 2 → 4 → 6 → 2.
+- Після тестування ресурси AWS видалено.
+
+Перед видаленням Helm-релізу monitoring рекомендовано
+видалити Prometheus CR, поки Prometheus Operator працює,
+щоб уникнути блокування через finalizer.
