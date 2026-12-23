@@ -1,0 +1,32 @@
+replicaCount: 2
+image:
+  repository: "placeholder.invalid/django"
+  tag: "pending"
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+  loadBalancerSourceRanges: []
+config:
+  POSTGRES_DB: devopsdb
+  POSTGRES_USER: dbadmin
+  POSTGRES_PORT: "5432"
+  POSTGRES_HOST: "placeholder.invalid"
+  POSTGRES_SSLMODE: "verify-full"
+  POSTGRES_SSLROOTCERT: "/app/certs/global-bundle.pem"
+  DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,django-app,django-app.final-project.svc,django-app.final-project.svc.cluster.local"
+secrets:
+  existingSecret: django-app-secrets
+postgres:
+  image: postgres:16-alpine
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 384Mi}
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+monitoring:
+  enabled: true

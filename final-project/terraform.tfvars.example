@@ -1,0 +1,25 @@
+aws_region          = "us-east-1"
+resource_prefix     = "alexeyzy-final-project"
+availability_zones  = ["us-east-1a", "us-east-1b", "us-east-1c"]
+cluster_version     = "1.35"
+node_instance_type  = "t3.large"
+node_count          = 2
+permissions_boundary_arn = ""
+cluster_role_arn    = ""
+node_role_arn       = ""
+public_access_cidrs = ["0.0.0.0/0"]
+
+use_aurora     = false
+engine         = "postgres"
+engine_version = "18.3"
+instance_class = "db.t3.micro"
+multi_az       = false
+backup_retention_period = 1
+deletion_protection     = false
+skip_final_snapshot     = true
+
+# No passwords in Git; AWS Secrets Manager by default.
+enable_platform    = false
+enable_application = false
+kubeconfig_path    = "~/.kube/final-project"
+gitops_repo_url    = "https://github.com/Alexeyzy/DevOps_1_gitops.git"

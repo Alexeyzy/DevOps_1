@@ -1,0 +1,8 @@
+repository: https://github.com/Alexeyzy/DevOps_1_gitops.git
+revision: final-project
+path: charts/django-app
+namespace: final-project
+databaseHost: ""
+databaseName: devopsdb
+databaseUser: dbadmin
+databasePort: 5432

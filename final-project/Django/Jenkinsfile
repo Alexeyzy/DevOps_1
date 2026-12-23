@@ -1,0 +1,170 @@
+pipeline {
+    agent {
+        kubernetes {
+            yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  serviceAccountName: jenkins-agent
+  securityContext:
+    runAsUser: 0
+    runAsGroup: 0
+  containers:
+    - name: kaniko
+      image: ghcr.io/osscontainertools/kaniko:debug
+      command: ["/busybox/cat"]
+      tty: true
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "512Mi"
+        limits:
+          cpu: "1500m"
+          memory: "2Gi"
+    - name: git
+      image: alpine/git:v2.49.1
+      command: ["cat"]
+      tty: true
+    - name: aws
+      image: public.ecr.aws/aws-cli/aws-cli:2.32.25
+      command: ["cat"]
+      tty: true
+'''
+        }
+    }
+
+    options {
+        skipDefaultCheckout()
+        disableConcurrentBuilds()
+        timeout(time: 25, unit: 'MINUTES')
+    }
+
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
+    environment {
+        AWS_REGION = 'us-east-1'
+        AWS_DEFAULT_REGION = 'us-east-1'
+        AWS_SDK_LOAD_CONFIG = 'true'
+        AWS_EC2_METADATA_DISABLED = 'true'
+
+        ECR_REPOSITORY = 'alexeyzy-final-project-ecr'
+        GITOPS_REPO = 'https://github.com/Alexeyzy/DevOps_1_gitops.git'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                container('git') {
+                    checkout scm
+
+                    script {
+                        def sha = sh(
+                            script: 'git rev-parse --short HEAD',
+                            returnStdout: true
+                        ).trim()
+
+                        def timestamp = sh(
+                            script: 'date -u +%Y%m%d%H%M%S',
+                            returnStdout: true
+                        ).trim()
+
+                        env.IMAGE_TAG = "${sha}-${BUILD_NUMBER}-${timestamp}"
+                    }
+                }
+            }
+        }
+
+        stage('AWS Authentication') {
+            steps {
+                container('aws') {
+                    script {
+                        def account = sh(
+                            script: 'aws sts get-caller-identity --query Account --output text',
+                            returnStdout: true
+                        ).trim()
+
+                        env.ECR_URL = "${account}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPOSITORY}"
+                    }
+
+                    sh 'echo "Image: $ECR_URL:$IMAGE_TAG"'
+                }
+            }
+        }
+
+        stage('Build and Push') {
+            steps {
+                container(name: 'kaniko', shell: '/busybox/sh') {
+                    sh '''#!/busybox/sh
+set -eu
+
+/kaniko/executor \
+  --context "$WORKSPACE/final-project/Django" \
+  --dockerfile "$WORKSPACE/final-project/Django/Dockerfile" \
+  --destination "$ECR_URL:$IMAGE_TAG" \
+  --cache=false
+'''
+                }
+            }
+        }
+
+        stage('Update GitOps') {
+            steps {
+                container('git') {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'github-gitops',
+                            usernameVariable: 'GIT_USER',
+                            passwordVariable: 'GIT_TOKEN'
+                        )
+                    ]) {
+                        sh '''
+set +x
+set -eu
+
+git clone --branch final-project "$GITOPS_REPO" gitops
+cd gitops
+
+VALUES=charts/django-app/values.yaml
+
+sed -i "s|^  repository:.*|  repository: \\"$ECR_URL\\"|" "$VALUES"
+sed -i "s|^  tag:.*|  tag: \\"$IMAGE_TAG\\"|" "$VALUES"
+
+git config user.name "Jenkins CI"
+git config user.email "jenkins@example.com"
+
+git add "$VALUES"
+git commit -m "Deploy Django $IMAGE_TAG"
+
+ASKPASS=$(mktemp)
+trap 'rm -f "$ASKPASS"' EXIT
+
+cat > "$ASKPASS" <<'SCRIPT'
+#!/bin/sh
+case "$1" in
+    *Username*) printf '%s\\n' "$GIT_USER" ;;
+    *) printf '%s\\n' "$GIT_TOKEN" ;;
+esac
+SCRIPT
+
+chmod 700 "$ASKPASS"
+
+GIT_ASKPASS="$ASKPASS" GIT_TERMINAL_PROMPT=0 \
+  git -c credential.helper= push origin final-project
+'''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI/CD pipeline completed successfully'
+        }
+        failure {
+            echo 'Pipeline failed. Check Console Output.'
+        }
+    }
+}

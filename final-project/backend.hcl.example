@@ -1,0 +1,3 @@
+bucket         = "REPLACE-WITH-BOOTSTRAP-BUCKET"
+region         = "us-east-1"
+dynamodb_table = "alexeyzy-final-project-terraform-locks"

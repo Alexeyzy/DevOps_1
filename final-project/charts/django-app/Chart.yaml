@@ -1,0 +1,6 @@
+apiVersion: v2
+name: django-app
+description: Final project Django on EKS with RDS and monitoring
+type: application
+version: 0.2.0
+appVersion: "2.0"

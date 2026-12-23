@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: django-app
+  namespace: {{ .Release.Namespace }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.repository | quote }}
+    targetRevision: {{ .Values.revision | quote }}
+    path: {{ .Values.path | quote }}
+    helm:
+      releaseName: django-app
+      parameters:
+        - name: config.POSTGRES_HOST
+          value: {{ required "Set databaseHost" .Values.databaseHost | quote }}
+          forceString: true
+        - name: config.POSTGRES_DB
+          value: {{ .Values.databaseName | quote }}
+          forceString: true
+        - name: config.POSTGRES_USER
+          value: {{ .Values.databaseUser | quote }}
+          forceString: true
+        - name: config.POSTGRES_PORT
+          value: {{ .Values.databasePort | quote }}
+          forceString: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespace }}
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: django-app
+      jsonPointers:
+        - /spec/replicas
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
